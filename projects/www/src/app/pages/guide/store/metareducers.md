@@ -10,10 +10,15 @@ Use the `metaReducers` configuration option to provide an array of meta-reducers
 
 ### Using a meta-reducer to log all actions
 
-<ngrx-code-example header="app.module.ts">
+<ngrx-code-example header="app.config.ts">
 
 ```ts
-import { StoreModule, ActionReducer, MetaReducer } from '@ngrx/store';
+import { ApplicationConfig } from '@angular/core';
+import {
+  ActionReducer,
+  MetaReducer,
+  provideStore,
+} from '@ngrx/store';
 import { reducers } from './reducers';
 
 // console.log all actions
@@ -30,10 +35,15 @@ export function debug(
 
 export const metaReducers: MetaReducer<any>[] = [debug];
 
-@NgModule({
-  imports: [StoreModule.forRoot(reducers, { metaReducers })],
-})
-export class AppModule {}
+export const appConfig: ApplicationConfig = {
+  providers: [provideStore(reducers, { metaReducers })],
+};
 ```
 
 </ngrx-code-example>
+
+<ngrx-docs-alert type="help">
+
+An example of meta-reducers in module-based applications is available at the [following link](https://v17.ngrx.io/guide/store/metareducers#using-a-meta-reducer-to-log-all-actions).
+
+</ngrx-docs-alert>

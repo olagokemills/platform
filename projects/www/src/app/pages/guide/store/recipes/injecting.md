@@ -4,11 +4,15 @@
 
 To inject the root reducers into your application, use an `InjectionToken` and a `Provider` to register the reducers through dependency injection.
 
-<ngrx-code-example header="app.module.ts">
+<ngrx-code-example header="app.config.ts">
 
 ```ts
-import { NgModule, inject, InjectionToken } from '@angular/core';
-import { StoreModule, ActionReducerMap } from '@ngrx/store';
+import {
+  ApplicationConfig,
+  inject,
+  InjectionToken,
+} from '@angular/core';
+import { provideStore, ActionReducerMap } from '@ngrx/store';
 
 import { SomeService } from './some.service';
 import * as fromRoot from './reducers';
@@ -23,21 +27,21 @@ export const REDUCER_TOKEN = new InjectionToken<
   },
 });
 
-@NgModule({
-  imports: [StoreModule.forRoot(REDUCER_TOKEN)],
-})
-export class AppModule {}
+export const appConfig: ApplicationConfig = {
+  providers: [provideStore(REDUCER_TOKEN)],
+};
 ```
 
 </ngrx-code-example>
 
-Reducers are also injected when composing state through feature modules.
+Reducers are also injected when composing feature state.
 
-<ngrx-code-example header="feature.module.ts">
+<ngrx-code-example header="feature-routes.ts">
 
 ```ts
-import { NgModule, InjectionToken } from '@angular/core';
-import { StoreModule, ActionReducerMap } from '@ngrx/store';
+import { InjectionToken } from '@angular/core';
+import { Route } from '@angular/router';
+import { provideState, ActionReducerMap } from '@ngrx/store';
 
 import * as fromFeature from './reducers';
 
@@ -50,21 +54,18 @@ export function getReducers(): ActionReducerMap<fromFeature.State> {
   return {};
 }
 
-@NgModule({
-  imports: [
-    StoreModule.forFeature(
-      fromFeature.featureKey,
-      FEATURE_REDUCER_TOKEN
-    ),
-  ],
-  providers: [
-    {
-      provide: FEATURE_REDUCER_TOKEN,
-      useFactory: getReducers,
-    },
-  ],
-})
-export class FeatureModule {}
+export const routes: Route[] = [
+  {
+    path: 'feature',
+    providers: [
+      {
+        provide: FEATURE_REDUCER_TOKEN,
+        useFactory: getReducers,
+      },
+      provideState(fromFeature.featureKey, FEATURE_REDUCER_TOKEN),
+    ],
+  },
+];
 ```
 
 </ngrx-code-example>
@@ -75,9 +76,10 @@ To inject 'middleware' meta reducers, use the `META_REDUCERS` injection token ex
 the Store API and a `Provider` to register the meta reducers through dependency
 injection.
 
-<ngrx-code-example header="app.module.ts">
+<ngrx-code-example header="app.config.ts">
 
 ```ts
+import { ApplicationConfig } from '@angular/core';
 import {
   ActionReducer,
   MetaReducer,
@@ -94,7 +96,7 @@ export function metaReducerFactory(): MetaReducer<fromRoot.State> {
   };
 }
 
-@NgModule({
+export const appConfig: ApplicationConfig = {
   providers: [
     {
       provide: META_REDUCERS,
@@ -103,8 +105,7 @@ export function metaReducerFactory(): MetaReducer<fromRoot.State> {
       multi: true,
     },
   ],
-})
-export class AppModule {}
+};
 ```
 
 </ngrx-code-example>
@@ -121,13 +122,14 @@ registered meta reducers.
 
 ## Injecting Feature Config
 
-To inject the feature store configuration into your module, use an `InjectionToken` and a `Provider` to register the feature config object through dependency injection.
+To inject the feature store configuration, use an `InjectionToken` and a `Provider` to register the feature config object through dependency injection.
 
-<ngrx-code-example header="feature.module.ts">
+<ngrx-code-example header="feature-routes.ts">
 
 ```ts
-import { NgModule, InjectionToken } from '@angular/core';
-import { StoreModule, StoreConfig } from '@ngrx/store';
+import { InjectionToken } from '@angular/core';
+import { Route } from '@angular/router';
+import { provideState, StoreConfig } from '@ngrx/store';
 import { SomeService } from './some.service';
 
 import * as fromFeature from './reducers';
@@ -149,23 +151,29 @@ export function getConfig(
   };
 }
 
-@NgModule({
-  imports: [
-    StoreModule.forFeature(
-      fromFeature.featureKey,
-      fromFeature.reducers,
-      FEATURE_CONFIG_TOKEN
-    ),
-  ],
-  providers: [
-    {
-      provide: FEATURE_CONFIG_TOKEN,
-      deps: [SomeService],
-      useFactory: getConfig,
-    },
-  ],
-})
-export class FeatureModule {}
+export const routes: Route[] = [
+  {
+    path: 'feature',
+    providers: [
+      {
+        provide: FEATURE_CONFIG_TOKEN,
+        deps: [SomeService],
+        useFactory: getConfig,
+      },
+      provideState(
+        fromFeature.featureKey,
+        fromFeature.reducers,
+        FEATURE_CONFIG_TOKEN
+      ),
+    ],
+  },
+];
 ```
 
 </ngrx-code-example>
+
+<ngrx-docs-alert type="help">
+
+An example of injecting reducers in module-based applications is available at the [following link](https://v17.ngrx.io/guide/store/recipes/injecting).
+
+</ngrx-docs-alert>

@@ -1,6 +1,6 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { StoreModule } from '@ngrx/store';
+import { provideStore } from '@ngrx/store';
 import {
   HttpClientTestingModule,
   HttpTestingController,
@@ -23,14 +23,14 @@ describe('AppComponent Integration Test', () => {
     //#docregion integrate
     TestBed.configureTestingModule({
       declarations: [AppComponent, BookListComponent, BookCollectionComponent],
-      imports: [
-        HttpClientTestingModule,
-        StoreModule.forRoot({
+      imports: [HttpClientTestingModule],
+      providers: [
+        GoogleBooksService,
+        provideStore({
           books: booksReducer,
           collection: collectionReducer,
         }),
       ],
-      providers: [GoogleBooksService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AppComponent);

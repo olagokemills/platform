@@ -19,12 +19,17 @@ All checks will automatically be disabled in production builds.
 
 It's possible to override the default configuration of runtime checks. To do so, use the `runtimeChecks` property on the root store's config object. For each runtime check you can toggle the check with a `boolean`, `true` to enable the check, `false` to disable the check.
 
-<ngrx-code-example>
+<ngrx-code-example header="app.config.ts">
 
 ```ts
-@NgModule({
-  imports: [
-    StoreModule.forRoot(reducers, {
+import { ApplicationConfig } from '@angular/core';
+import { provideStore } from '@ngrx/store';
+
+import { reducers } from './reducers';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideStore(reducers, {
       runtimeChecks: {
         strictStateImmutability: true,
         strictActionImmutability: true,
@@ -35,11 +40,16 @@ It's possible to override the default configuration of runtime checks. To do so,
       },
     }),
   ],
-})
-export class AppModule {}
+};
 ```
 
 </ngrx-code-example>
+
+<ngrx-docs-alert type="help">
+
+An example of runtime checks in module-based applications is available at the [following link](https://v17.ngrx.io/guide/store/configuration/runtime-checks#configuring-runtime-checks).
+
+</ngrx-docs-alert>
 
 <ngrx-docs-alert type="inform">
 

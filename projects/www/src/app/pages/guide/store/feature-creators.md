@@ -190,40 +190,19 @@ export const booksFeature = createFeature({
 
 ## Feature registration
 
-Registering the feature reducer in the store can be done by passing the entire feature object to the `StoreModule.forFeature` method:
+Registering the feature can be done by passing the entire feature object to the `provideState` function.
 
-<ngrx-code-example header="books.module.ts">
-
-```ts
-import { NgModule } from '@angular/core';
-import { StoreModule } from '@ngrx/store';
-
-import { booksFeature } from './books.reducer';
-
-@NgModule({
-  imports: [StoreModule.forFeature(booksFeature)],
-})
-export class BooksModule {}
-```
-
-</ngrx-code-example>
-
-### Using the Standalone API
-
-Registering the feature can be done using the standalone APIs if you are bootstrapping an Angular application using standalone features.
-
-<ngrx-code-example header="main.ts">
+<ngrx-code-example header="app.config.ts">
 
 ```ts
-import { bootstrapApplication } from '@angular/platform-browser';
+import { ApplicationConfig } from '@angular/core';
 import { provideStore, provideState } from '@ngrx/store';
 
-import { AppComponent } from './app.component';
 import { booksFeature } from './books.reducer';
 
-bootstrapApplication(AppComponent, {
+export const appConfig: ApplicationConfig = {
   providers: [provideStore(), provideState(booksFeature)],
-});
+};
 ```
 
 </ngrx-code-example>
@@ -247,6 +226,12 @@ export const routes: Route[] = [
 ```
 
 </ngrx-code-example>
+
+<ngrx-docs-alert type="help">
+
+An example of feature registration in module-based applications is available at the [following link](https://v17.ngrx.io/guide/store/feature-creators#feature-registration).
+
+</ngrx-docs-alert>
 
 ## Restrictions
 
